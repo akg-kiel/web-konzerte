@@ -25,7 +25,7 @@ test('Raumanfragen: native Datumsfelder ohne öffentliche Belegungsprüfung', as
   expect(html).not.toContain('AvailabilityCalendar');
 });
 
-test('Build: Indexierungsschutz, Formularverdrahtung und lokale Karten', async () => {
+test('Build: Indexierung, Formularverdrahtung und lokale Karten', async () => {
   expect(await readFile('dist/.assetsignore', 'utf8')).toMatch(/^server$/m);
   const config = JSON.parse(await readFile('dist/server/wrangler.json', 'utf8'));
   expect(config.assets.run_worker_first).toBe(true);
@@ -44,8 +44,12 @@ test('Build: Indexierungsschutz, Formularverdrahtung und lokale Karten', async (
       html.includes(`rel="canonical" href="${getCanonicalUrl(site, path)}"`),
       path
     ).toBeTruthy();
-    expect(html.includes('name="robots" content="noindex, follow"'), path).toBeTruthy();
+    expect(html.includes('name="robots" content="index, follow"'), path).toBeTruthy();
   }
+
+  expect(await readFile('dist/404.html', 'utf8')).toContain(
+    'name="robots" content="noindex, follow"'
+  );
 
   const enabled = config.vars.CONTACT_FORMS_ENABLED === 'true';
   const email = config.vars.CONTACT_EMAIL;

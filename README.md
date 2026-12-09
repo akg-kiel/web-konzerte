@@ -105,8 +105,9 @@ statischen Startseiten-Fallback neu bauen; die Datencache-Frist löscht keine Se
 - Änderungen an Formularadressen oder Versandmodus erfordern einen gemeinsamen Neubau
   von statischem HTML und Worker. Versand nutzt die getrennte Absender-Subdomain
   `formmail.petruskirche.events`; MX/SPF der Hauptdomain bei IONOS nicht dafür umstellen.
-- Die Vorabversion bleibt bewusst `noindex`. Eine Domain-Anbindung oder ein erfolgreicher
-  Test ist keine Launch-, Datenschutz- oder Versandfreigabe. Echte Testnachrichten und
-  Änderungen an der Indexierung benötigen eine ausdrückliche Freigabe.
+- Die Indexierung auf `petruskirche.events` ist freigegeben (`src/lib/seo.ts`).
+  Vorschauversionen, technische Endpunkte, Fehlerseiten und gefilterte Suchergebnisse
+  bleiben `noindex`. Die Indexierungsfreigabe ersetzt keine Datenschutz- oder
+  Versandfreigabe; echte Testnachrichten benötigen weiterhin eine ausdrückliche Freigabe.
 - Cloudflare Builds verwendet `pnpm exec vp run build`. Versionsvorschauen verwenden
   `pnpm exec wrangler versions upload --keep-vars`, ohne Produktionstraffic umzuschalten.

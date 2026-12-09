@@ -1,5 +1,5 @@
-// A canonical domain is not launch approval. Enable only after explicit indexing release.
-export const INDEXING_ENABLED = false;
+// Production indexing is approved; previews and technical responses remain protected.
+export const INDEXING_ENABLED = true;
 export const isProductionHost = (requestUrl: URL, site: URL) => requestUrl.host === site.host;
 
 // Even an existing absolute canonical override must resolve on the configured site.
