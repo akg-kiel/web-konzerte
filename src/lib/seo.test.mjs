@@ -10,7 +10,7 @@ import {
 
 test('Canonical-URLs, robots.txt und Indexierungsschutz', async () => {
   const site = new URL('https://petruskirche.events/');
-  expect(INDEXING_ENABLED, 'Indexing requires a separate launch approval').toBe(false);
+  expect(INDEXING_ENABLED, 'Production indexing is approved').toBe(true);
   const preview = new URL('https://version-web-konzerte.example.workers.dev/');
   for (const host of [
     preview.href,
@@ -19,9 +19,7 @@ test('Canonical-URLs, robots.txt und Indexierungsschutz', async () => {
     'https://konzerte-petruskirche.de/'
   ]) {
     expect(
-      applyRobotsPolicy(new Response('preview'), new URL(host), site, true).headers.get(
-        'X-Robots-Tag'
-      )
+      applyRobotsPolicy(new Response('preview'), new URL(host), site).headers.get('X-Robots-Tag')
     ).toBe('noindex, follow');
   }
   expect(getCanonicalUrl(site, `${preview.origin}/programm/test/#poster`)).toBe(
@@ -55,29 +53,18 @@ test('Canonical-URLs, robots.txt und Indexierungsschutz', async () => {
     expect(guarded.headers.get('X-Robots-Tag')).toBe('noindex, follow');
     expect(guarded.headers.get('ETag')).toBe('unchanged');
     expect(new Uint8Array(await guarded.arrayBuffer())).toStrictEqual(body);
-    expect(
-      applyRobotsPolicy(new Response('preview'), new URL(path, preview), site, true).headers.get(
-        'X-Robots-Tag'
-      )
-    ).toBe('noindex, follow');
     const production = new Response('public');
-    expect(
-      applyRobotsPolicy(production, new URL(path, site), site).headers.get('X-Robots-Tag'),
-      'The canonical host must remain noindex before launch approval'
-    ).toBe('noindex, follow');
-    expect(applyRobotsPolicy(production, new URL(path, site), site, true)).toBe(production);
+    expect(applyRobotsPolicy(production, new URL(path, site), site)).toBe(production);
     expect(production.headers.get('X-Robots-Tag')).toBe(null);
+    expect(
+      applyRobotsPolicy(production, new URL(path, site), site, false).headers.get('X-Robots-Tag')
+    ).toBe('noindex, follow');
   }
   for (const status of [404, 503]) {
     const guarded = applyRobotsPolicy(new Response('error', { status }), site, site);
     expect(guarded.status).toBe(status);
     expect(guarded.headers.get('X-Robots-Tag')).toBe('noindex, follow');
     expect(guarded.headers.get('Cloudflare-CDN-Cache-Control')).toBe('no-store');
-    expect(
-      applyRobotsPolicy(new Response('error', { status }), site, site, true).headers.get(
-        'X-Robots-Tag'
-      )
-    ).toBe('noindex, follow');
   }
   for (const path of [
     '/api/availability/',
@@ -87,9 +74,7 @@ test('Canonical-URLs, robots.txt und Indexierungsschutz', async () => {
     '/__astro_prerender'
   ]) {
     expect(
-      applyRobotsPolicy(new Response('{}'), new URL(path, site), site, true).headers.get(
-        'X-Robots-Tag'
-      )
+      applyRobotsPolicy(new Response('{}'), new URL(path, site), site).headers.get('X-Robots-Tag')
     ).toBe('noindex, follow');
   }
   const redirect = applyRobotsPolicy(Response.redirect(`${site}programm/`, 301), preview, site);
