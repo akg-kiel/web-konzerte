@@ -75,8 +75,6 @@ export function getConcertEvent(concert: Concert, siteUrl: URL, isPast = false) 
   const timeUnknown = !concert.date.timeKnown;
   const startDate = eventDate(concert.date.iso, timeUnknown);
   if (!name || !startDate) return undefined;
-  const end = eventDate(concert.endIso, timeUnknown);
-  const endDate = end && Date.parse(end) >= Date.parse(startDate) ? end : undefined;
   const location = factualText(concert.location);
   const address = concert.address;
   const streetAddress = factualText(address?.street);
@@ -90,7 +88,6 @@ export function getConcertEvent(concert: Concert, siteUrl: URL, isPast = false) 
     name,
     url: safeUrl(concert.detailsHref, siteUrl),
     startDate,
-    endDate,
     description: summary(concert),
     location: location
       ? {

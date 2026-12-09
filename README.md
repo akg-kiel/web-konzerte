@@ -50,8 +50,10 @@ Adresse, Konzerttelefon und Angaben zu Seiteneingang, WC und Rollstuhlplätzen l
 Abweichungen für einzelne Termine sowie Konzertdetails kommen aus ChurchTools.
 
 Für neue Konzerte die CT-Vorlagen 90, 93 oder 96 verwenden. Titel, Untertitel, Beginn,
-Ende, Ort und Ticketlink sind native Felder. In der Beschreibung steht jede Überschrift
-auf einer eigenen Zeile; den Inhalt nach einer Leerzeile eintragen:
+Ende, Ort und Ticketlink sind native Felder. Das Ende dient nur der internen Zuordnung zu
+Programm und Archiv. Öffentlich wird keine Endzeit oder berechnete Dauer angezeigt.
+In der Beschreibung steht jede Überschrift auf einer eigenen Zeile; den Inhalt nach
+einer Leerzeile eintragen:
 
 ```text
 --- Kurzbeschreibung
@@ -92,9 +94,14 @@ statischen Startseiten-Fallback neu bauen; die Datencache-Frist löscht keine Se
 - `wrangler.toml`: öffentliche Variablen, Worker-Bindings und Formularaktivierung.
   ChurchTools zeigt den Konzertkalender als **#5** an; seine REST-API-ID ist **3**.
 - `.dev.vars`: lokale Secrets gemäß `.dev.vars.example`, niemals einchecken.
-  `CHURCHTOOLS_TOKEN` braucht nur Leserechte für Kalender, Ressourcen und Buchungen;
+  `CHURCHTOOLS_TOKEN` braucht Leserechte für den Konzertkalender; Ressourcen und
+  Buchungen sind erst bei einer Reaktivierung der Verfügbarkeitsvorschau erforderlich.
   `TURNSTILE_SECRET` gehört ausschließlich auf den Server. Produktionssecrets separat
   über Cloudflare/Wrangler verwalten.
+- Die öffentliche Verfügbarkeitsvorschau ist vorerst deaktiviert, da interne Belegungen
+  (z. B. Reinigung) keine verlässliche Aussage zur Terminverfügbarkeit erlauben. Die
+  Kalenderkomponente und Fachlogik bleiben unter `src/features/availability/` erhalten;
+  vor einer Reaktivierung der Komponente und des API-Endpunkts die Belegungslogik klären.
 - Änderungen an Formularadressen oder Versandmodus erfordern einen gemeinsamen Neubau
   von statischem HTML und Worker. Versand nutzt die getrennte Absender-Subdomain
   `formmail.petruskirche.events`; MX/SPF der Hauptdomain bei IONOS nicht dafür umstellen.

@@ -5,7 +5,7 @@ import posterErrorImage from '../../../assets/concerts/venue-fallback.webp';
 import fallbackImage from '../../../assets/hero/l1130722-hero.jpg';
 import Card from '../../../components/ui/Card.astro';
 import { buttonVariants } from '../../../components/ui/button.tsx';
-import { getConcertImagePosition, type Concert, type ConcertVariant } from '../concerts.ts';
+import type { Concert, ConcertVariant } from '../concerts.ts';
 import { getRuntimeImage, resolveConcertImage } from '../images.server.ts';
 
 interface Props {
@@ -22,10 +22,7 @@ const concert = await resolveConcertImage(sourceConcert);
 const teaser = concert.shortDescription ?? concert.programme ?? concert.subtitle;
 const isHome = variant === 'home';
 const isArchive = variant === 'archive';
-const cropRatio = isHome ? 3 / 2 : 2;
-const imagePosition = concert.image
-  ? getConcertImagePosition(concert.imageFocus, concert.imageAspectRatio, cropRatio)
-  : '50% 50%';
+const imagePosition = concert.image ? concert.imagePosition : '50% 50%';
 const imageRatio = concert.image ? (concert.imageAspectRatio ?? 4 / 3) : fallbackImage.width / fallbackImage.height;
 // Prerendered cards and the refreshed server island must use the same runtime URLs.
 const image = await getRuntimeImage({
@@ -55,7 +52,7 @@ const compactTicketClass = buttonVariants({ variant: 'outline', className: `${ac
   {...rest}
   class="concert-card flex min-w-0 flex-col transition-colors duration-300 hover:border-secondary/40 focus-within:border-secondary/40"
 >
-  <div class="relative w-full shrink-0 overflow-hidden" style={{ aspectRatio: String(cropRatio) }}>
+  <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden">
     <img
       {...image.attributes}
       src={image.src}
