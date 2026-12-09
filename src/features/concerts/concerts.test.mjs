@@ -85,7 +85,6 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     expect('price' in result.concerts[0]).toBe(false);
     expect(result.concerts[0].ticketUrl).toBe(undefined);
     expect(result.concerts[0].location).toBe('Petruskirche Kiel');
-    expect(result.concerts[0].durationMinutes).toBe(undefined);
     expect(result.concerts[0].endIso).toBe(undefined);
     expect(result.concerts[0].imagePosition).toBe('25% 75%');
     expect(result.concerts[0].image).toBe(imageUrl);
@@ -499,7 +498,7 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     const details = (await getConcerts()).concerts[0];
     expect(details.admission).toBe('19:00 Uhr');
     expect(details.location).toBe('Nikolaikirche');
-    expect(details.durationMinutes).toBe(90);
+    expect(details.endIso).toBe(endDate);
     expect(details.intermission).toBe('Mit Pause');
 
     for (const [value, expected] of [
@@ -517,18 +516,21 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
       description = `---Pause\n${value}`;
       expect((await getConcerts()).concerts[0].intermission).toBe(expected);
     }
-    for (const end of [undefined, 'invalid', startDate, '2027-08-06T16:00:00Z']) {
+    for (const end of [undefined, 'invalid', '2027-08-06T16:00:00Z']) {
       cachedResponse = undefined;
       endDate = end;
-      expect((await getConcerts()).concerts[0].durationMinutes).toBe(undefined);
+      expect((await getConcerts()).concerts[0].endIso).toBe(undefined);
     }
+    cachedResponse = undefined;
+    endDate = startDate;
+    expect((await getConcerts()).concerts[0].endIso).toBe(startDate);
     cachedResponse = undefined;
     startDate = '2027-08-06T23:30:00Z';
     endDate = '2027-08-07T01:00:00Z';
-    expect((await getConcerts()).concerts[0].durationMinutes).toBe(90);
+    expect((await getConcerts()).concerts[0].endIso).toBe(endDate);
     cachedResponse = undefined;
     allDay = true;
-    expect((await getConcerts()).concerts[0].durationMinutes).toBe(undefined);
+    expect((await getConcerts()).concerts[0].endIso).toBe(endDate);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalCaches) Object.defineProperty(globalThis, 'caches', originalCaches);
@@ -537,6 +539,7 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
 });
 
 test.each([
+  [4 / 3, 100],
   [3 / 2, 87.5],
   [2, 75]
 ])('Konzertbild: Fokuspunkt im Format %s', (cropRatio, expectedY) => {

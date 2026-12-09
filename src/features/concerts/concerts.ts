@@ -29,12 +29,12 @@ export interface Concert {
   performers?: string;
   organizer?: string;
   date: ConcertDate;
+  // Internal schedule only, for archive classification and cache expiry.
   endIso?: string;
   location?: string;
   address?: { street?: string; zip?: string; city?: string };
   accessibility?: string;
   admission?: string;
-  durationMinutes?: number;
   intermission?: 'Mit Pause' | 'Ohne Pause';
   ticketUrl?: string;
   detailsHref: string;

@@ -4,7 +4,6 @@ import { env } from 'cloudflare:workers';
 import { getContactSettings } from './contact.server.ts';
 import { buttonVariants } from '../../components/ui/button.tsx';
 import { TextField } from '../../components/ui/text-field.tsx';
-import AvailabilityCalendar from '../availability/AvailabilityCalendar.tsx';
 
 interface Props {
   kind: 'contact' | 'booking';
@@ -75,9 +74,8 @@ const submitClass = buttonVariants({
           <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
             <TextField inputClassName={inputClass} isRequired label="Art der Veranstaltung" labelClassName={labelClass} name="Art der Veranstaltung" maxLength={160} />
             <TextField inputClassName={inputClass} label="Erwartete Besucherzahl" labelClassName={labelClass} name="Erwartete Besucherzahl" min={1} max={650} inputMode="numeric" type="number" />
-            <div class="md:col-span-2">
-              <AvailabilityCalendar client:load />
-            </div>
+            <TextField inputClassName={`${inputClass} scheme-dark`} isRequired label="Wunschdatum" labelClassName={labelClass} name="Wunschdatum" type="date" />
+            <TextField inputClassName={`${inputClass} scheme-dark`} label="Alternativdatum" labelClassName={labelClass} name="Alternativdatum" type="date" />
           </div>
         </fieldset>
 

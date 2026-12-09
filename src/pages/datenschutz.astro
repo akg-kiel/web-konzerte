@@ -31,7 +31,7 @@ const textClass = 'mt-6 space-y-4 font-body text-base/7 text-role-on/75';
               <li><a class={linkClass} href="#verantwortlicher">Verantwortlicher</a></li>
               <li><a class={linkClass} href="#datenschutzkontakt">Datenschutzkontakt</a></li>
               <li><a class={linkClass} href="#website">Hosting</a></li>
-              <li><a class={linkClass} href="#programm">Programm &amp; Verfügbarkeit</a></li>
+              <li><a class={linkClass} href="#programm">Konzertprogramm</a></li>
               <li><a class={linkClass} href="#kontakt">Kontaktaufnahme</a></li>
               {contact.enabled && <li><a class={linkClass} href="#turnstile">Spamprüfung</a></li>}
               <li><a class={linkClass} href="#cookies">Cookies &amp; Analyse</a></li>
@@ -86,7 +86,7 @@ const textClass = 'mt-6 space-y-4 font-body text-base/7 text-role-on/75';
               Die Verarbeitung für die Bereitstellung und Absicherung unseres Internetangebots stützen wir auf § 6 Nr. 4 DSG-EKD. Unser berechtigtes Interesse liegt in einem erreichbaren, stabilen und gegen Missbrauch geschützten Angebot. Dabei dürfen die schutzbedürftigen Interessen der betroffenen Personen nicht überwiegen.
             </p>
             <p>
-              Für das Hosting verwenden wir Cloudflare Workers und die zugehörigen Auslieferungs- und Bilddienste von <strong class="font-semibold text-on-surface">Cloudflare, Inc.</strong>, 101 Townsend St, San Francisco, CA 94107, USA. Die Website enthält sowohl vorbereitete Seiten als auch serverseitig verarbeitete Anfragen, etwa für das Konzertprogramm, die Verfügbarkeitsprüfung und gegebenenfalls den Formularversand.
+              Für das Hosting verwenden wir Cloudflare Workers und die zugehörigen Auslieferungs- und Bilddienste von <strong class="font-semibold text-on-surface">Cloudflare, Inc.</strong>, 101 Townsend St, San Francisco, CA 94107, USA. Die Website enthält sowohl vorbereitete Seiten als auch serverseitig verarbeitete Anfragen, etwa für das Konzertprogramm und gegebenenfalls den Formularversand.
             </p>
             <p>
               Die Anwendung führt keine eigene Besucherstatistik. Bei technischen Fehlern erzeugt sie Fehlermeldungen, etwa zu nicht erreichbaren Datenquellen oder Zwischenspeichern. Der Formularcode protokolliert keine Nachrichteninhalte. Zusätzlich können beim Hosting-Dienstleister technische Betriebs- und Sicherheitsdaten anfallen. Für deren Aufbewahrung sind der jeweilige Betriebs- und Sicherheitszweck sowie anwendbare Aufbewahrungsvorgaben maßgeblich.
@@ -98,13 +98,13 @@ const textClass = 'mt-6 space-y-4 font-body text-base/7 text-role-on/75';
         </section>
 
         <section id="programm" aria-labelledby="programme-heading">
-          <h2 id="programme-heading" class={headingClass}>Konzertprogramm und Verfügbarkeitsprüfung</h2>
+          <h2 id="programme-heading" class={headingClass}>Konzertprogramm</h2>
           <div class={textClass}>
             <p>
-              Konzertangaben, Plakate und Ressourcenbelegungen stammen aus dem ChurchTools-System der Kirchengemeinde. Die Website ruft diese Daten serverseitig ab und verwendet Zwischenspeicher. Beim Nutzen des Verfügbarkeitskalenders wird der angezeigte Zeitraum an die Verfügbarkeitsfunktion dieser Website übermittelt; diese fragt die Belegungen in ChurchTools ab. Die technische Bereitstellung erfolgt auf der oben beschriebenen Grundlage des § 6 Nr. 4 DSG-EKD.
+              Konzertangaben und Plakate stammen aus dem ChurchTools-System der Kirchengemeinde. Die Website ruft diese Daten serverseitig ab und verwendet Zwischenspeicher. Die technische Bereitstellung erfolgt auf der oben beschriebenen Grundlage des § 6 Nr. 4 DSG-EKD.
             </p>
             <p>
-              Namen, E-Mail-Adressen und Nachrichteninhalte aus den Formularen werden durch diese Datenabrufe nicht an ChurchTools weitergegeben. Die Vorprüfung zeigt nur Belegungszustände, keine Namen oder Inhalte fremder Buchungen. Sie ist unverbindlich und trifft keine Entscheidung über Ihre Anfrage. Das Absenden einer Raumanfrage erstellt keine automatische Buchung in ChurchTools.
+              Namen, E-Mail-Adressen und Nachrichteninhalte aus den Formularen werden durch diese Datenabrufe nicht an ChurchTools weitergegeben. Das Absenden einer Raumanfrage erstellt keine automatische Buchung in ChurchTools.
             </p>
             <p>
               Wenn Sie ein verlinktes Originalplakat öffnen, verbindet sich Ihr Browser unmittelbar mit ChurchTools. Dabei fallen dort Verbindungsdaten wie Ihre IP-Adresse an. Weitere Informationen zum Anbieter finden Sie in den <a class={linkClass} href="https://www.church.tools/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzhinweisen von ChurchTools ↗</a>.
@@ -165,7 +165,7 @@ const textClass = 'mt-6 space-y-4 font-body text-base/7 text-role-on/75';
               Wir setzen keine eigenen Werbe- oder Reichweitenmessungsskripte ein. Der Anwendungscode speichert keine Formularinhalte in Cookies oder im lokalen Browserspeicher. Davon zu unterscheiden sind die beschriebenen Dienste von Cloudflare: Bei deren Nutzung können Cookies, ähnliche Speichertechniken oder andere Zugriffe auf Endgeräteinformationen stattfinden. Für Speicherung und Zugriff auf Endgeräteinformationen ist zusätzlich § 25 TDDDG zu beachten.
             </p>
             <p>
-              Schriften und Seitendateien werden über unser Hosting ausgeliefert; Google Fonts und soziale Netzwerke sind nicht eingebunden. Für Originalplakate aus ChurchTools gelten die Hinweise im Abschnitt Programm und Verfügbarkeit.
+              Schriften und Seitendateien werden über unser Hosting ausgeliefert; Google Fonts und soziale Netzwerke sind nicht eingebunden. Für Originalplakate aus ChurchTools gelten die Hinweise im Abschnitt Konzertprogramm.
             </p>
           </div>
         </section>

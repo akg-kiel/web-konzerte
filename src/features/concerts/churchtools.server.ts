@@ -174,7 +174,6 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
     imageUrl.searchParams.set('w', '1200');
   }
   const date = formatDate(startDate, appointment.allDay || !startDate.includes('T'));
-  const durationMinutes = validEnd ? (Date.parse(validEnd) - Date.parse(startDate)) / 60_000 : NaN;
   const pause = metadata.intermission?.toLocaleLowerCase('de-DE');
   const focus = appointment.image?.imageOption?.focus;
   const imageFocus = { x: normalizeFocus(focus?.x), y: normalizeFocus(focus?.y) };
@@ -201,10 +200,6 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
     address: address && Object.values(address).some(Boolean) ? address : undefined,
     accessibility: metadata.accessibility,
     admission: metadata.admission,
-    durationMinutes:
-      date.timeKnown && Number.isFinite(durationMinutes) && durationMinutes > 0
-        ? Math.max(1, Math.round(durationMinutes))
-        : undefined,
     intermission:
       pause === 'true' || pause === 'ja' || pause === 'mit pause'
         ? 'Mit Pause'

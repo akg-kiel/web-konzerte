@@ -14,6 +14,17 @@ test('Besuchsplanung nennt den Zugang und das WC; die Kurzfassung verlinkt zu de
   expect(contact).toContain(`href="${venue.concertPhone.href}"`);
 });
 
+test('Raumanfragen: native Datumsfelder ohne öffentliche Belegungsprüfung', async () => {
+  const html = await readFile('dist/für-veranstalter/index.html', 'utf8');
+  const dateInput = (name) => html.match(new RegExp(`<input\\b[^>]*name="${name}"[^>]*>`))?.[0];
+  expect(dateInput('Wunschdatum')).toContain('type="date"');
+  expect(dateInput('Wunschdatum')).toContain(' required=""');
+  expect(dateInput('Alternativdatum')).toContain('type="date"');
+  expect(dateInput('Alternativdatum')).not.toContain(' required=""');
+  expect(html).not.toContain('Verfügbarkeit am Wunschtermin');
+  expect(html).not.toContain('AvailabilityCalendar');
+});
+
 test('Build: Indexierungsschutz, Formularverdrahtung und lokale Karten', async () => {
   expect(await readFile('dist/.assetsignore', 'utf8')).toMatch(/^server$/m);
   const config = JSON.parse(await readFile('dist/server/wrangler.json', 'utf8'));

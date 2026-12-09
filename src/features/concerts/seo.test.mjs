@@ -87,7 +87,6 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
       name: 'MAYBEBOP',
       url: 'https://example.org/programm/maybebop-1-2027-08-06/',
       startDate: '2027-08-06T17:30:00Z',
-      endDate: '2027-08-06T19:00:00Z',
       description: 'Ein Konzertabend.',
       location: {
         '@type': 'Place',
@@ -353,12 +352,11 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
     ];
     const unknownTime = (await getConcerts()).concerts[0];
     expect(unknownTime.date.timeKnown).toBe(false);
-    expect(unknownTime.durationMinutes).toBe(undefined);
     expect(unknownTime.shortDescription).toBe(undefined);
     expect(unknownTime.address).toStrictEqual({ street: undefined, zip: undefined, city: 'Kiel' });
-    expect(getConcertEvent(unknownTime, site).endDate).toBe('2027-08-07');
+    expect(getConcertEvent(unknownTime, site)).not.toHaveProperty('endDate');
     expect(getConcertEvent(dates[0], site).startDate).toBe('2027-08-06');
-    expect(getConcertEvent(dates[0], site).endDate).toBe('2027-08-06');
+    expect(getConcertEvent(dates[0], site)).not.toHaveProperty('endDate');
     expect(getConcertState(dates[0], new Date('2027-08-06T20:00:00Z'))).toBe(
       'upcoming-with-ticket'
     );
@@ -369,11 +367,8 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
     expect(getConcertState(dates[2], new Date('2027-08-08T22:00:00Z'))).toBe('past');
     expect(dates[1].endIso).toBe(undefined);
     expect(getConcertEvent(dates[2], site).startDate).toBe('2027-08-07');
-    expect(getConcertEvent(dates[2], site).endDate).toBe('2027-08-08');
+    expect(getConcertEvent(dates[2], site)).not.toHaveProperty('endDate');
     expect(getConcertEvent({ ...concert, date: { ...concert.date, iso: 'invalid' } }, site)).toBe(
-      undefined
-    );
-    expect(getConcertEvent({ ...concert, endIso: '2027-08-05T00:00:00Z' }, site).endDate).toBe(
       undefined
     );
 

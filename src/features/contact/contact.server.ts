@@ -182,7 +182,7 @@ export async function handleContactRequest(
     const visitors = values['Erwartete Besucherzahl'];
     if (visitors && (!/^[1-9]\d{0,2}$/.test(visitors) || Number(visitors) > 650))
       return respond(400, invalid);
-    // Inquiry dates are independent and are not constrained by the availability preview horizon.
+    // Inquiry dates are independent of any occupancy preview.
     for (const name of ['Wunschdatum', 'Alternativdatum']) {
       if (
         values[name] &&
