@@ -50,6 +50,7 @@ const compactTicketClass = buttonVariants({ variant: 'outline', className: `${ac
   id={cardId}
   aria-labelledby={titleId}
   {...rest}
+  title={concert.title}
   class="concert-card flex min-w-0 flex-col transition-colors duration-300 hover:border-secondary/40 focus-within:border-secondary/40"
 >
   <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden">
@@ -68,10 +69,10 @@ const compactTicketClass = buttonVariants({ variant: 'outline', className: `${ac
     <time datetime={concert.date.iso} class="font-body text-sm/6 font-semibold text-secondary">
       {concert.date.display}
     </time>
-    <h3 id={titleId} class="mt-2 text-balance wrap-anywhere font-display text-2xl/snug font-normal tracking-tight text-white">
+    <h3 id={titleId} class="mt-2 wrap-anywhere font-display text-2xl/snug font-normal tracking-tight text-white">
       {isHome
-        ? <a href={concert.detailsHref} class:list={[detailLinkClass, 'no-underline hover:underline focus-visible:underline underline-offset-4']}>{concert.title}</a>
-        : concert.title}
+        ? <a href={concert.detailsHref} class:list={[detailLinkClass, 'no-underline hover:underline focus-visible:underline underline-offset-4']}><span class="line-clamp-2">{concert.title}</span></a>
+        : <span class="line-clamp-2">{concert.title}</span>}
     </h3>
     {!isHome && teaser && <p class="mt-2 line-clamp-2 font-body text-base/relaxed text-role-on">{teaser}</p>}
 
