@@ -13,10 +13,11 @@ interface Props {
   imageSizes: string;
   variant?: ConcertVariant;
   idPrefix?: string;
+  priorityImage?: boolean;
   [key: string]: unknown;
 }
 
-const { concert: sourceConcert, imageSizes, variant = 'home', idPrefix = '', ...rest } = Astro.props;
+const { concert: sourceConcert, imageSizes, variant = 'home', idPrefix = '', priorityImage = false, ...rest } = Astro.props;
 const concert = await resolveConcertImage(sourceConcert);
 
 const teaser = concert.shortDescription ?? concert.programme ?? concert.subtitle;
@@ -33,7 +34,7 @@ const image = await getRuntimeImage({
   widths: [480, 720, 960],
   format: 'webp',
   quality: concert.image ? 80 : 70,
-  loading: 'lazy',
+  loading: priorityImage ? 'eager' : 'lazy',
   decoding: 'async'
 }, imageConfig);
 const cardId = idPrefix ? `${idPrefix}-${concert.slug}` : concert.slug;
@@ -59,9 +60,10 @@ const compactTicketClass = buttonVariants({ variant: 'outline', className: `${ac
       src={image.src}
       srcset={image.srcset}
       sizes={imageSizes}
+      fetchpriority={priorityImage ? 'high' : undefined}
       class="absolute inset-0 h-full w-full object-cover"
       style={`object-position: ${imagePosition};`}
-      onerror={concert.image ? `this.onerror=null;this.srcset='';this.src='${posterErrorImage.src}';this.alt='';this.style.objectPosition='50% 50%'` : undefined}
+      data-poster-fallback={concert.image ? posterErrorImage.src : undefined}
     />
   </div>
 

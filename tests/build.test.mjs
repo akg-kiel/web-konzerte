@@ -1,4 +1,5 @@
 import { expect, test } from 'vite-plus/test';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 
 import { venue, venueAddress } from '../src/data/venue.ts';
@@ -23,6 +24,26 @@ test('Raumanfragen: native Datumsfelder ohne öffentliche Belegungsprüfung', as
   expect(dateInput('Alternativdatum')).not.toContain(' required=""');
   expect(html).not.toContain('Verfügbarkeit am Wunschtermin');
   expect(html).not.toContain('AvailabilityCalendar');
+});
+
+test('Startseite liefert ihre Server-Island-Skripte mit passenden CSP-Hashes', async () => {
+  const html = await readFile('dist/index.html', 'utf8');
+  const headers = await readFile('dist/_headers', 'utf8');
+  const policy = headers.match(/^\/\n\s+Content-Security-Policy: (.+)$/m)?.[1];
+  expect(policy).toBeTruthy();
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(
+    ([, attributes]) => !/\bsrc=|type="(?:application\/ld\+json|speculationrules)"/.test(attributes)
+  );
+  expect(inlineScripts.length).toBeGreaterThan(0);
+  for (const [, , code] of inlineScripts) {
+    const hash = createHash('sha256').update(code).digest('base64');
+    expect(policy).toContain(`'sha256-${hash}'`);
+  }
+  expect(policy.match(/script-src [^;]+/)[0]).not.toContain("'unsafe-inline'");
+  expect(html).toContain('1440w');
+  expect(html).not.toContain('aria-label="Besuch planen"');
+  expect(html).not.toContain('aria-label="Raum anfragen"');
+  expect(await readFile('dist/llms.txt', 'utf8')).toMatch(/^# Petruskirche/);
 });
 
 test('Build: Indexierung, Formularverdrahtung und lokale Karten', async () => {
@@ -57,6 +78,7 @@ test('Build: Indexierung, Formularverdrahtung und lokale Karten', async () => {
     const html = await readFile(`dist/${path}/index.html`, 'utf8');
     const form = html.match(/<form\b[^>]*>/)?.[0];
     expect(form, `${path}: expected inquiry form`).toBeTruthy();
+    expect(form).not.toContain('toolname=');
     expect(form.includes('data-mail-form'), `${path}: activation must match config`).toBe(enabled);
     expect(form.includes(`action="${enabled ? '/api/contact/' : `mailto:${email}?`}`)).toBeTruthy();
     expect(

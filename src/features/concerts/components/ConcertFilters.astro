@@ -16,7 +16,15 @@ const inputClass = 'flex h-12 min-h-12 w-full rounded-sm border border-role-on/4
 const labelClass = 'font-body text-sm/6 font-semibold text-role-on/80';
 ---
 
-<form action={`${action}#${anchor}`} method="get" role="search" aria-label="Konzerte filtern">
+<form
+  action={`${action}#${anchor}`}
+  method="get"
+  role="search"
+  aria-label="Konzerte filtern"
+  toolname="find_concerts"
+  tooldescription="Öffentliche Konzerte im aktuellen Programm oder Archiv nach Suchbegriff und Zeitraum filtern. Zeigt die passenden Veranstaltungen mit Details und vorhandenen Ticketlinks an."
+  toolautosubmit=""
+>
   <details class="group" open={hasFilters}>
     <summary class="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 text-role-on hover:text-secondary [&::-webkit-details-marker]:hidden">
       <span class="inline-flex items-center gap-2 font-body text-base/6 font-semibold">
@@ -31,7 +39,7 @@ const labelClass = 'font-body text-sm/6 font-semibold text-role-on/80';
       <div>
         <label for="concert-search" class={labelClass}>Suchbegriff</label>
         <div class="relative mt-2">
-          <input id="concert-search" data-concert-search class={`${inputClass} pr-12`} type="search" name="q" maxlength="100" value={filters.search} placeholder="Titel, Programm, Mitwirkende" />
+          <input id="concert-search" data-concert-search class={`${inputClass} pr-12`} type="search" name="q" maxlength="100" value={filters.search} placeholder="Titel, Programm, Mitwirkende" toolparamdescription="Optionaler Suchbegriff für Titel, Programm oder Mitwirkende" />
           <button hidden type="button" data-clear-search aria-label="Suche leeren" class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center bg-transparent p-0 text-role-on/60 hover:text-secondary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" /></svg>
           </button>
@@ -41,7 +49,7 @@ const labelClass = 'font-body text-sm/6 font-semibold text-role-on/80';
         {(['from', 'to'] as const).map((name) => (
           <div>
             <label for={`concert-${name}`} class={labelClass}>{name === 'from' ? 'Startdatum' : 'Enddatum'}</label>
-            <input id={`concert-${name}`} class={`${inputClass} mt-2`} type="date" name={name} value={filters[name]} aria-invalid={rangeError ? 'true' : undefined} aria-describedby={rangeError ? 'concert-date-error' : undefined} />
+            <input id={`concert-${name}`} class={`${inputClass} mt-2`} type="date" name={name} value={filters[name]} toolparamdescription={name === 'from' ? 'Optionales Startdatum (YYYY-MM-DD)' : 'Optionales Enddatum (YYYY-MM-DD)'} aria-invalid={rangeError ? 'true' : undefined} aria-describedby={rangeError ? 'concert-date-error' : undefined} />
           </div>
         ))}
       </div>
@@ -67,6 +75,14 @@ const labelClass = 'font-body text-sm/6 font-semibold text-role-on/80';
       clear.hidden = !input.value;
     }
   };
+  // WebMCP expects native navigation after an autosubmitted GET. ClientRouter would
+  // cancel the event without providing the tool result via respondWith().
+  document.addEventListener('submit', (event) => {
+    const submission = event as SubmitEvent & { agentInvoked?: boolean };
+    if (submission.agentInvoked && event.target instanceof HTMLFormElement && event.target.getAttribute('toolname') === 'find_concerts') {
+      event.stopPropagation();
+    }
+  }, true);
   document.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.matches('[data-concert-search]')) enhanceSearch();
   });

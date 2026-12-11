@@ -111,3 +111,23 @@ statischen Startseiten-Fallback neu bauen; die Datencache-Frist löscht keine Se
   Versandfreigabe; echte Testnachrichten benötigen weiterhin eine ausdrückliche Freigabe.
 - Cloudflare Builds verwendet `pnpm exec vp run build`. Versionsvorschauen verwenden
   `pnpm exec wrangler versions upload --keep-vars`, ohne Produktionstraffic umzuschalten.
+- `src/lib/security.ts` setzt CSP, Framing-Schutz, COOP und HSTS (nur HTTPS auf der
+  Hauptdomain, ohne `includeSubDomains` oder Preload). Astro erzeugt beim Build die
+  SHA-256-Hashes des Startseiten-Server-Islands; `astro.config.mjs` übernimmt sie in
+  die Asset-Header. Die übrigen Module werden extern geladen, damit Programm- und
+  Archivwechsel mit ClientRouter funktionieren. Links zur Startseite laden ein neues
+  Dokument mit dessen eigenen Hashes. Bei Änderungen an Skripten, Bildern oder
+  Formularen CSP im Produktionsbuild prüfen, einschließlich Turnstile.
+  Trusted Types wurden im Report-Only-Modus geprüft: Astro verwendet derzeit
+  inkompatible DOM-Sinks beim Router und Server-Island. Daher noch nicht erzwingen
+  und keine pauschal alles akzeptierende Trusted-Types-Policy einführen.
+- `public/llms.txt` führt zu öffentlichen, aktuellen Inhalten; keine Kopie der
+  Konzertdaten pflegen. Das experimentelle WebMCP-Tool `find_concerts` ist nur auf
+  Programm und Archiv für die bestehende GET-Suche verfügbar. Kontakt- und
+  Raumanfragen werden nicht als Agenten-Tools angeboten. Für Browser, die WebMCP
+  noch im [Origin Trial](https://developer.chrome.com/docs/ai/webmcp/) anbieten,
+  den öffentlichen, domain-spezifischen Token in `WEBMCP_ORIGIN_TRIAL_TOKEN` in
+  der Produktionskonfiguration setzen. Lokal kann die Funktion mit Chromes
+  experimenteller WebMCP-Option getestet werden; ohne Unterstützung bleibt die
+  gewöhnliche HTML-Suche unverändert. Eine ARD-Datei ist erst sinnvoll, wenn
+  tatsächlich Agenten-Dienste katalogisiert werden können.

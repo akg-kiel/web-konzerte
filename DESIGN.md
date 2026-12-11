@@ -17,7 +17,7 @@ Tokens and global styles live in `src/styles/globals.css`; Tailwind is integrate
 - Use Tailwind type scale only; no arbitrary `text-*`, `leading-*`, or `tracking-*` values.
 - Prefer slash line-height: `text-sm/6`, `text-base/7`, `text-4xl/tight`.
 - One page hero title is dominant.
-- The home title uses the checked-in `Petrus Display` fonts under `public/fonts/`, a glyph-identical Merriweather subset for its two fixed lines. If that copy changes, check glyph coverage and regenerate the subset if needed, preserving the renamed family required by Merriweather’s OFL. All other text keeps the full fonts.
+- The home title and quotation use `Petrus Display`, glyph-identical Merriweather subsets for their fixed text. Other display headings use `Petrus Text`, a full-glyph Merriweather instance at weight 400. The original fonts are retained for regeneration and italic fallback. When text or font weights change, update and run `scripts/prepare-display-fonts.py` with FontTools (including WOFF2 support). Preserve the renamed derivative families required by Merriweather’s OFL.
 - Legal body copy uses a reading column of at most 65ch; keep contact addresses and inline links wrappable. The legal text itself remains visible without JavaScript.
 - Content H2s use Hanken Grotesk at `text-xs/4 font-semibold uppercase tracking-widest text-secondary`; do not add a separate label above them.
 

@@ -14,6 +14,8 @@ CONTACT_RECIPIENT = "kontakt@petruskirche.events"
 CONTACT_FORMS_ENABLED = "true"
 TURNSTILE_SITE_KEY = "0x4AAAAAAFYSiGJkDlkkBnTK"
 TURNSTILE_HOSTNAMES = "petruskirche.events"
+# Optional public Chrome WebMCP origin-trial token for petruskirche.events.
+WEBMCP_ORIGIN_TRIAL_TOKEN = ""
 
 [[send_email]]
 name = "MAILER"

@@ -1,0 +1,22 @@
+# Petruskirche – Kiels Konzertkirche
+
+> Offizielle Website der Petruskirche in Kiel-Wik mit öffentlichen Konzertterminen, Informationen für Gäste und Veranstalter sowie Kontaktmöglichkeiten.
+
+Die Konzertdaten werden laufend aktualisiert. Maßgeblich für Termine, Veranstaltungsorte, Einlass und Ticketlinks sind die jeweiligen Konzertdetailseiten. Fehlende Angaben sind nicht als Bestätigung zu verstehen. Die Raumanfrage ist keine Buchung oder Verfügbarkeitszusage.
+
+## Konzertprogramm
+
+- [Aktuelle Konzerte](https://petruskirche.events/programm/): Kommende Konzerte; nach Suchbegriff und Zeitraum filterbar, mit Links zu Details und gegebenenfalls zum Ticketverkauf.
+- [Konzertarchiv](https://petruskirche.events/programm/archiv/): Vergangene Konzerte.
+
+## Besuch und Veranstaltungsplanung
+
+- [Besuch planen](https://petruskirche.events/besuch-planen/): Anfahrt, Parken, Einlass und Barrierefreiheit.
+- [Für Veranstalter](https://petruskirche.events/f%C3%BCr-veranstalter/): Raum, Bühne, Technik, Pläne und Terminanfrage.
+- [Kontakt](https://petruskirche.events/kontakt/): Ansprechpartner und Kontaktformular.
+
+## Optional
+
+- [Startseite](https://petruskirche.events/): Überblick über die Konzertkirche.
+- [Impressum](https://petruskirche.events/impressum/)
+- [Datenschutz](https://petruskirche.events/datenschutz/)

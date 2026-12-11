@@ -68,7 +68,7 @@ const outlineActionClass = 'h-auto min-h-12 max-w-full whitespace-normal rounded
 
         <div class="mt-4 grid items-start gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-16">
           {posterUrl && (
-            <a href={posterUrl} aria-label={`Plakat zu ${concert.title} vollständig ansehen`} class="group block min-w-0 no-underline focus-visible:outline-offset-4 lg:col-span-6">
+            <a href={posterUrl} aria-label={`Plakat vollständig ansehen: ${concert.title}`} class="group block min-w-0 no-underline focus-visible:outline-offset-4 lg:col-span-6">
               <span class="block aspect-[4/3] overflow-hidden rounded-lg">
                 {concert.image ? <Image
                   src={concert.image}
@@ -84,7 +84,7 @@ const outlineActionClass = 'h-auto min-h-12 max-w-full whitespace-normal rounded
                   loading="eager"
                   fetchpriority="high"
                   decoding="async"
-                  onerror={`this.onerror=null;this.srcset='';this.src='${fallbackImage.src}';this.alt='';this.style.objectPosition='50% 50%'`}
+                  data-poster-fallback={fallbackImage.src}
                 /> : <Image
                   src={fallbackImage}
                   alt=""
