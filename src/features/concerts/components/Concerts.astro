@@ -16,6 +16,7 @@ interface Props {
   url?: URL;
   anchor?: string;
   cardIdPrefix?: string;
+  priorityFirstImage?: boolean;
 }
 
 const {
@@ -30,7 +31,8 @@ const {
   pageCount = 1,
   url = Astro.url,
   anchor = id,
-  cardIdPrefix
+  cardIdPrefix,
+  priorityFirstImage = false
 } = Astro.props;
 
 const titleId = `${id}-heading`;
@@ -83,12 +85,12 @@ const pageHref = (target: number) => {
     {
       hasConcerts ? (
         <div class:list={gridClass}>
-          {concerts.map((concert) => isHome ? (
+          {concerts.map((concert, index) => isHome ? (
             <scroll-reveal data-motion="card" class="grid min-w-0">
               <ConcertCard concert={concert} imageSizes={imageSizes} variant={variant} idPrefix={cardIdPrefix} />
             </scroll-reveal>
           ) : (
-            <ConcertCard concert={concert} imageSizes={imageSizes} variant={variant} idPrefix={cardIdPrefix} />
+            <ConcertCard concert={concert} imageSizes={imageSizes} variant={variant} idPrefix={cardIdPrefix} priorityImage={priorityFirstImage && index === 0} />
           ))}
         </div>
       ) : (
