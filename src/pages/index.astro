@@ -9,14 +9,20 @@ import Layout from '../layouts/Layout.astro';
 import churchExterior from '../assets/venue/petruskirche-exterior.webp';
 ---
 
-<Layout title="Konzerte in Kiel | Petruskirche – Kiels Konzertkirche" description="Konzerte in Kiel: Programm der Petruskirche, Besuchsinformationen und Raum für Kulturveranstaltungen in besonderer Akustik.">
+<Layout
+  title="Petruskirche – Kiels Konzertkirche"
+  description="Von Klassik bis Pop: Entdecken Sie das aktuelle Konzertprogramm der Petruskirche Kiel mit allen Terminen, Ticketinformationen und Hinweisen zur Anfahrt."
+>
   <main class="min-h-screen bg-role-dominant text-role-on">
     <Hero />
-    <HomeConcerts server:defer>
-      <HomeConcerts slot="fallback" />
-    </HomeConcerts>
+    <!-- Termine im statischen Fallback können vor dem nächsten Crawling veralten. -->
+    <div data-nosnippet>
+      <HomeConcerts server:defer>
+        <HomeConcerts slot="fallback" />
+      </HomeConcerts>
+    </div>
 
-    <section class="py-16 md:py-44" aria-label="Zitat über Musik">
+    <section data-nosnippet class="py-16 md:py-44" aria-label="Zitat über Musik">
       <div class="mx-auto flex w-full max-w-3xl flex-col items-center px-6 text-center md:px-8">
         <blockquote class="max-w-none text-center font-hero text-2xl/tight font-normal italic tracking-tight text-white md:text-4xl/tight">
           Musik drückt das aus, was nicht gesagt werden kann und worüber zu schweigen unmöglich ist.
