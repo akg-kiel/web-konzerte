@@ -1,3 +1,5 @@
+import { decodeHTMLStrict } from 'entities/decode';
+
 import {
   getConcertImagePosition,
   getImageAspectRatio,
@@ -76,11 +78,18 @@ const fieldNames: Record<string, string> = {
   ort: 'location'
 };
 
+// Strip paired Markdown emphasis, not stars inside words such as Student*innen.
+const emphasis = /(?<![\p{L}\p{N}*])(\*{1,3})(?!\s)([^*\r\n]+)(?<!\s)\1(?![\p{L}\p{N}*])/gu;
+
 const parseMetadata = (description: unknown = '') => {
   if (typeof description !== 'string') return {};
+  // CT mixes HTML entities, <br> and Markdown hard breaks. Keep plain text and line breaks.
+  const text = decodeHTMLStrict(description)
+    .replaceAll(/<br\s*\/?>/gi, '\n')
+    .replaceAll(/\\[ \t]*$/gm, '');
   const metadata: Record<string, string> = {};
   let section: string | null | undefined;
-  for (const line of description.split(/\r?\n/)) {
+  for (const line of text.split(/\r\n?|\n/)) {
     // ChurchTools escapes some headings. Empty markers are prose separators, not headings.
     const heading = line.match(/^\s*\\?---\s*(\S.*?)\s*$/);
     const field = line.match(/^([^:]+):\s*(.+)$/);
@@ -100,7 +109,7 @@ const parseMetadata = (description: unknown = '') => {
   }
   return Object.fromEntries(
     Object.entries(metadata)
-      .map(([key, value]) => [key, factualText(value)])
+      .map(([key, value]) => [key, factualText(value.replaceAll(emphasis, '$2'))])
       .filter(([, value]) => value)
   );
 };
