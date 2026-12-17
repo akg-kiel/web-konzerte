@@ -78,8 +78,25 @@ const fieldNames: Record<string, string> = {
   ort: 'location'
 };
 
-// Strip paired Markdown emphasis, not stars inside words such as Student*innen.
-const emphasis = /(?<![\p{L}\p{N}*])(\*{1,3})(?!\s)([^*\r\n]+)(?<!\s)\1(?![\p{L}\p{N}*])/gu;
+function stripEmphasis(line: string) {
+  const parts = line.split(/(\*+)/);
+  const openings: number[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const before = parts[i - 1];
+    const after = parts[i + 1];
+    const count = parts[i].length;
+    if (count > 3) continue;
+
+    // Match each star separately: *** can close both italic and bold. Leave in-word stars alone.
+    if (openings.length >= count && /\S$/.test(before) && !/^[\p{L}\p{N}]/u.test(after)) {
+      for (const start of openings.splice(-count)) parts[start] = parts[start].slice(1);
+      parts[i] = '';
+    } else if (!/[\p{L}\p{N}\\]$/u.test(before) && /^\S/.test(after)) {
+      for (let n = 0; n < count; n++) openings.push(i);
+    }
+  }
+  return parts.join('');
+}
 
 const parseMetadata = (description: unknown = '') => {
   if (typeof description !== 'string') return {};
@@ -102,14 +119,14 @@ const parseMetadata = (description: unknown = '') => {
       section = (key ? fieldNames[key] : undefined) ?? null;
       if (section) metadata[section] = '';
     } else if (section) {
-      metadata[section] += `${line}\n`;
+      metadata[section] += `${stripEmphasis(line)}\n`;
     } else if (section === undefined && field && key && fieldNames[key]) {
-      metadata[fieldNames[key]] = field[2].trim();
+      metadata[fieldNames[key]] = stripEmphasis(field[2].trim());
     }
   }
   return Object.fromEntries(
     Object.entries(metadata)
-      .map(([key, value]) => [key, factualText(value.replaceAll(emphasis, '$2'))])
+      .map(([key, value]) => [key, factualText(value)])
       .filter(([, value]) => value)
   );
 };
