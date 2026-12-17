@@ -431,9 +431,9 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
       '\\--- Kurzbeschreibung',
       '**Chor** &amp; ***Orchester*** spielen *Dvořák*.',
       '\\--- Langbeschreibung',
-      'Erster Absatz.\\',
-      '\\',
-      'Für **Schüler*innen und Student*innen**.<br />Eintritt frei.',
+      '**Erster Absatz.\\',
+      'Zweite Zeile.**',
+      'Für **Schüler*innen und Student*innen**. *Eintritt<br />frei.*',
       '\\--- Programm',
       '**Chor mit *Orchester***, *Solist*innen* und Student*innen. Zugabe*',
       '\\--- Einlass \\',
@@ -451,7 +451,8 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     const [formatted] = (await getConcerts()).concerts;
     expect(formatted).toMatchObject({
       shortDescription: 'Chor & Orchester spielen Dvořák.',
-      longDescription: 'Erster Absatz.\n\nFür Schüler*innen und Student*innen.\nEintritt frei.',
+      longDescription:
+        'Erster Absatz.\nZweite Zeile.\nFür Schüler*innen und Student*innen. Eintritt\nfrei.',
       programme: 'Chor mit Orchester, Solist*innen und Student*innen. Zugabe*',
       admission: 'ab 19 Uhr',
       intermission: 'Mit Pause',
@@ -460,6 +461,21 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     });
     expect(programmeFor([formatted], { q: 'Chor & Orchester' }).matchCount).toBe(1);
     expect(JSON.stringify(formatted)).not.toContain('Nicht veröffentlichen');
+
+    cachedResponse = undefined;
+    description = [
+      'Programm: Chor<br />Orchester<br>Mitwirkende: *Duo \\* Nord*',
+      'Interner Kontakt: Vertraulich',
+      'Einlass:<br />ab 19:00 Uhr<br />\\--- Intern<br />Programm: Nicht veröffentlichen'
+    ].join('\n');
+    const [inline] = (await getConcerts()).concerts;
+    expect(inline).toMatchObject({
+      programme: 'Chor\nOrchester',
+      performers: 'Duo * Nord',
+      admission: 'ab 19:00 Uhr'
+    });
+    expect(programmeFor([inline], { q: 'Orchester' }).matchCount).toBe(1);
+    expect(JSON.stringify(inline)).not.toMatch(/Vertraulich|Nicht veröffentlichen/);
 
     for (const heading of ['---Program', '---Programm', '--- Programm']) {
       cachedResponse = undefined;

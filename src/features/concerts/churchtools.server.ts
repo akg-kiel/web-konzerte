@@ -78,8 +78,13 @@ const fieldNames: Record<string, string> = {
   ort: 'location'
 };
 
-function stripEmphasis(line: string) {
-  const parts = line.split(/(\*+)/);
+function fieldName(label: string) {
+  const key = label.toLocaleLowerCase('de-DE').replaceAll(/[^a-zäöü]/g, '');
+  return Object.hasOwn(fieldNames, key) ? fieldNames[key] : undefined;
+}
+
+function stripEmphasis(value: string) {
+  const parts = value.split(/(?<!\\)(\*+)/);
   const openings: number[] = [];
   for (let i = 1; i < parts.length; i += 2) {
     const before = parts[i - 1];
@@ -91,42 +96,44 @@ function stripEmphasis(line: string) {
     if (openings.length >= count && /\S$/.test(before) && !/^[\p{L}\p{N}]/u.test(after)) {
       for (const start of openings.splice(-count)) parts[start] = parts[start].slice(1);
       parts[i] = '';
-    } else if (!/[\p{L}\p{N}\\]$/u.test(before) && /^\S/.test(after)) {
+    } else if (!/[\p{L}\p{N}]$/u.test(before) && /^\S/.test(after)) {
       for (let n = 0; n < count; n++) openings.push(i);
     }
   }
-  return parts.join('');
+  return parts.join('').replaceAll('\\*', '*');
 }
 
 const parseMetadata = (description: unknown = '') => {
   if (typeof description !== 'string') return {};
-  // CT mixes HTML entities, <br> and Markdown hard breaks. Keep plain text and line breaks.
-  const text = decodeHTMLStrict(description)
-    .replaceAll(/<br\s*\/?>/gi, '\n')
-    .replaceAll(/\\[ \t]*$/gm, '');
   const metadata: Record<string, string> = {};
+  // Only accept legacy inline fields before the first heading. Unknown sections stay private.
   let section: string | null | undefined;
-  for (const line of text.split(/\r\n?|\n/)) {
-    // ChurchTools escapes some headings. Empty markers are prose separators, not headings.
-    const heading = line.match(/^\s*\\?---\s*(\S.*?)\s*$/);
-    const field = line.match(/^([^:]+):\s*(.+)$/);
-    const label = heading?.[1] ?? field?.[1];
-    const key = label
-      ?.trim()
-      .toLocaleLowerCase('de-DE')
-      .replaceAll(/[^a-zäöü]/g, '');
-    if (heading) {
-      section = (key ? fieldNames[key] : undefined) ?? null;
-      if (section) metadata[section] = '';
-    } else if (section) {
-      metadata[section] += `${stripEmphasis(line)}\n`;
-    } else if (section === undefined && field && key && fieldNames[key]) {
-      metadata[fieldNames[key]] = stripEmphasis(field[2].trim());
+  for (const sourceLine of decodeHTMLStrict(description).split(/\r\n?|\n/)) {
+    // An inline value may span <br> tags but must not absorb the next source line.
+    let inline: string | undefined;
+    for (const segment of sourceLine.split(/<br\s*\/?>/gi)) {
+      const line = segment.replace(/\\[ \t]*$/, '');
+      const heading = line.match(/^\s*\\?---\s*(\S.*?)\s*$/);
+      if (heading) {
+        section = fieldName(heading[1]) ?? null;
+        if (section) metadata[section] = '';
+      } else if (section) {
+        metadata[section] += `${line}\n`;
+      } else if (section === undefined) {
+        const field = line.match(/^([^:]+):\s*(.*)$/);
+        // A time such as "ab 19:00" continues the value, not a new field.
+        if (field && !/^[^:]*\d:\d/.test(line)) {
+          inline = fieldName(field[1]);
+          if (inline) metadata[inline] = field[2];
+        } else if (inline) {
+          metadata[inline] += `\n${line}`;
+        }
+      }
     }
   }
   return Object.fromEntries(
     Object.entries(metadata)
-      .map(([key, value]) => [key, factualText(value)])
+      .map(([key, value]) => [key, factualText(stripEmphasis(value))])
       .filter(([, value]) => value)
   );
 };
