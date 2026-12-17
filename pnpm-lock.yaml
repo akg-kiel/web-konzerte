@@ -29,6 +29,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      entities:
+        specifier: 8.0.0
+        version: 8.0.0
       lucide-react:
         specifier: ^1.34.0
         version: 1.34.0(react@19.2.8)

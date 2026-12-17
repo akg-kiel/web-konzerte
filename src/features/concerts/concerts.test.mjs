@@ -426,6 +426,38 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     for (const search of ['Abend', 'Zweiter']) {
       expect(programmeFor([described], { q: search }).matchCount).toBe(1);
     }
+    cachedResponse = undefined;
+    description = [
+      '\\--- Kurzbeschreibung',
+      '**Chor** &amp; ***Orchester*** spielen *Dvořák*.',
+      '\\--- Langbeschreibung',
+      'Erster Absatz.\\',
+      '\\',
+      'Für Schüler*innen und Student*innen.<br />Eintritt frei.',
+      '\\--- Einlass \\',
+      '\\',
+      '&#x20;ab 19 Uhr',
+      '\\--- Pause',
+      '&#x20;ja',
+      '\\--- Veranstalter',
+      '&#x20;M&uuml;ller &amp; Söhne',
+      '\\--- Mitwirkende',
+      '&#91;Namen eintragen&#93;',
+      '\\--- Intern',
+      'Nicht veröffentlichen'
+    ].join('\r\n');
+    const [formatted] = (await getConcerts()).concerts;
+    expect(formatted).toMatchObject({
+      shortDescription: 'Chor & Orchester spielen Dvořák.',
+      longDescription: 'Erster Absatz.\n\nFür Schüler*innen und Student*innen.\nEintritt frei.',
+      admission: 'ab 19 Uhr',
+      intermission: 'Mit Pause',
+      organizer: 'Müller & Söhne',
+      performers: undefined
+    });
+    expect(programmeFor([formatted], { q: 'Chor & Orchester' }).matchCount).toBe(1);
+    expect(JSON.stringify(formatted)).not.toContain('Nicht veröffentlichen');
+
     for (const heading of ['---Program', '---Programm', '--- Programm']) {
       cachedResponse = undefined;
       description = `Interne Notiz\r\n${heading}\r\n\r\nHaydn\r\n\r\nDvořák\r\n---Untertitel\r\nMusik, die Brücken baut\r\n---Intern\r\nNicht veröffentlichen`;
