@@ -433,7 +433,9 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
       '\\--- Langbeschreibung',
       'Erster Absatz.\\',
       '\\',
-      'Für Schüler*innen und Student*innen.<br />Eintritt frei.',
+      'Für **Schüler*innen und Student*innen**.<br />Eintritt frei.',
+      '\\--- Programm',
+      '**Chor mit *Orchester***, *Solist*innen* und Student*innen. Zugabe*',
       '\\--- Einlass \\',
       '\\',
       '&#x20;ab 19 Uhr',
@@ -450,6 +452,7 @@ test('Konzertprogramm: Mapping, Filter und Bilder', async () => {
     expect(formatted).toMatchObject({
       shortDescription: 'Chor & Orchester spielen Dvořák.',
       longDescription: 'Erster Absatz.\n\nFür Schüler*innen und Student*innen.\nEintritt frei.',
+      programme: 'Chor mit Orchester, Solist*innen und Student*innen. Zugabe*',
       admission: 'ab 19 Uhr',
       intermission: 'Mit Pause',
       organizer: 'Müller & Söhne',
