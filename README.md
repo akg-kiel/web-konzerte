@@ -77,6 +77,12 @@ einer Leerzeile eintragen:
 --- Intern
 ```
 
+Die Konzertdetailseite unterstützt in den Beschreibungstexten `**Fettdruck**`,
+`*Kursivschrift*`, Aufzählungen (`- `), nummerierte Listen (`1. `) und Links wie
+`[Zum Ensemble](https://example.org/)`. Als Linkziele sind nur vollständige HTTP- und
+HTTPS-Adressen ohne Zugangsdaten erlaubt. Bilder und HTML werden nicht eingebettet.
+Konzertkarten, Suche und Suchmaschinen verwenden Klartext mit dem sichtbaren Linktext.
+
 Nur bekannte öffentliche Abschnitte befüllen; vertrauliche Notizen gehören unter
 `--- Intern`, nicht mitten in einen öffentlichen Abschnitt. Auch vom CT-Editor als
 `\--- Intern` gespeicherte Überschriften werden erkannt. Fehlende Angaben bleiben

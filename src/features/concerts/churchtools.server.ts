@@ -7,6 +7,7 @@ import {
   type ConcertDate
 } from './concerts.ts';
 import { eventDate, factualText, normalizeFocus, safeUrl, subtitleText } from './content.ts';
+import { concertMarkdown } from './markdown.ts';
 
 interface ChurchToolsEnvironment {
   CHURCHTOOLS_BASE_URL?: string;
@@ -83,28 +84,10 @@ function fieldName(label: string) {
   return Object.hasOwn(fieldNames, key) ? fieldNames[key] : undefined;
 }
 
-function stripEmphasis(value: string) {
-  const parts = value.split(/(?<!\\)(\*+)/);
-  const openings: number[] = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    const before = parts[i - 1];
-    const after = parts[i + 1];
-    const count = parts[i].length;
-    if (count > 3) continue;
-
-    // Match each star separately: *** can close both italic and bold. Leave in-word stars alone.
-    if (openings.length >= count && /\S$/.test(before) && !/^[\p{L}\p{N}]/u.test(after)) {
-      for (const start of openings.splice(-count)) parts[start] = parts[start].slice(1);
-      parts[i] = '';
-    } else if (!/[\p{L}\p{N}]$/u.test(before) && /^\S/.test(after)) {
-      for (let n = 0; n < count; n++) openings.push(i);
-    }
-  }
-  return parts.join('').replaceAll('\\*', '*');
-}
-
-const parseMetadata = (description: unknown = '') => {
-  if (typeof description !== 'string') return {};
+const parseMetadata = (description: unknown) => {
+  const text: Record<string, string> = {};
+  const formatted: NonNullable<Concert['formatted']> = {};
+  if (typeof description !== 'string') return { text, formatted };
   const metadata: Record<string, string> = {};
   // Only accept legacy inline fields before the first heading. Unknown sections stay private.
   let section: string | null | undefined;
@@ -131,11 +114,13 @@ const parseMetadata = (description: unknown = '') => {
       }
     }
   }
-  return Object.fromEntries(
-    Object.entries(metadata)
-      .map(([key, value]) => [key, factualText(stripEmphasis(value))])
-      .filter(([, value]) => value)
-  );
+  for (const [key, value] of Object.entries(metadata)) {
+    const parsed = concertMarkdown(value);
+    if (!parsed.text) continue;
+    text[key] = parsed.text;
+    if (parsed.content) formatted[key] = parsed.content;
+  }
+  return { text, formatted };
 };
 
 const slugify = (value: string) =>
@@ -180,7 +165,9 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
   )
     return undefined;
 
-  const metadata = parseMetadata(appointment.description ?? '');
+  const { text: metadata, formatted } = parseMetadata(appointment.description);
+  const subtitle = subtitleText(appointment.subtitle);
+  if (subtitle) delete formatted.subtitle;
   const addressName = factualText(appointment.address?.name);
   const location = metadata.location ?? addressName ?? 'Petruskirche Kiel';
   // A conflicting (or unnamed) CT address cannot establish the chosen venue's address.
@@ -220,7 +207,8 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
   return {
     slug,
     title: appointment.title.trim(),
-    subtitle: subtitleText(appointment.subtitle) ?? metadata.subtitle,
+    subtitle: subtitle ?? metadata.subtitle,
+    formatted,
     shortDescription: metadata.shortDescription,
     longDescription: metadata.longDescription,
     programme: metadata.programme,

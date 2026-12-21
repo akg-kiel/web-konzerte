@@ -134,6 +134,55 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
       expect(search([mapped], expected).matchCount).toBe(1);
     }
 
+    const rich = row(
+      13,
+      [
+        '--- Kurzbeschreibung',
+        '**Chor** und [*Solist*innen*](https://example.org/ensemble?a=1&amp;b=2)',
+        '--- Programm',
+        '- Bach',
+        '- Mozart',
+        '--- Mitwirkende',
+        '3. Klavier',
+        '4. Geige',
+        '--- Langbeschreibung',
+        '[Hinweis](javascript:alert(1)) und [Info](https://user:pass@example.org/)',
+        '--- Veranstalter',
+        '[Bitte eintragen] und [Link](https://example.org/)',
+        '--- Barrierefreiheit',
+        '<https://example.org/zugang?a=1&amp;b=2>',
+        '--- Programmhinweise',
+        '[Vorlage]\n\n[Vorlage]: https://example.org/',
+        '--- Intern',
+        '**Vertraulich** [Kontakt](https://example.org/intern)'
+      ].join('\n')
+    );
+    rows = [rich];
+    const [markdown] = (await getConcerts()).concerts;
+    expect(markdown.formatted.shortDescription).toEqual([
+      { tag: 'strong', children: ['Chor'] },
+      ' und ',
+      {
+        tag: 'a',
+        href: 'https://example.org/ensemble?a=1&b=2',
+        children: [{ tag: 'em', children: ['Solist*innen'] }]
+      }
+    ]);
+    expect(markdown.formatted.accessibility[0].href).toBe('https://example.org/zugang?a=1&b=2');
+    expect(markdown.programmeNotes).toBeUndefined();
+    expect(markdown.formatted.programme[0].tag).toBe('ul');
+    expect(markdown.formatted.performers[0]).toMatchObject({ tag: 'ol', start: 3 });
+    expect(markdown.programme).toBe('Bach\nMozart');
+    expect(markdown.longDescription).toBe('Hinweis und Info');
+    expect(markdown.shortDescription).toBe('Chor und Solist*innen');
+    expect(search([markdown], 'Chor und Solist*innen').matchCount).toBe(1);
+    expect(search([markdown], 'example.org').matchCount).toBe(0);
+    expect(getConcertEvent(markdown, site).description).toBe(markdown.shortDescription);
+    expect(getConcertMetadata(markdown).description).toContain(markdown.shortDescription);
+    expect(JSON.stringify(markdown)).not.toMatch(
+      /javascript:|user:pass|Bitte eintragen|Vertraulich|\/intern/
+    );
+
     const publicRow = row(12, '', null);
     rows = [
       publicRow,
