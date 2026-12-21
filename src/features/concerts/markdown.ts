@@ -1,7 +1,7 @@
 import type { RootContent } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 
-import { factualText, safeUrl } from './content.ts';
+import { factualText, hasTemplatePrompt, safeUrl } from './content.ts';
 
 export type ConcertNode =
   | string
@@ -11,6 +11,16 @@ export type ConcertNode =
       href?: string;
       start?: number;
     };
+
+function canFormat(node: RootContent, depth: number): boolean {
+  // Bound recursion both here and in the Astro component.
+  if (depth > 32) return false;
+  // Only link labels are exempt from the CT bracket check. Don't lose prompts in discarded fields.
+  if (node.type === 'image') return false;
+  if (node.type === 'link' && (hasTemplatePrompt(node.url) || hasTemplatePrompt(node.title ?? '')))
+    return false;
+  return !('children' in node) || node.children.every((child) => canFormat(child, depth + 1));
+}
 
 // Only these elements reach the Astro template. Never pass through HTML or embed remote media.
 function concertNode(node: RootContent): ConcertNode {
@@ -37,6 +47,8 @@ function concertNode(node: RootContent): ConcertNode {
       const href = safeUrl(node.url);
       return href ? { tag: 'a', children, href } : textContent(children);
     }
+    case 'blockquote':
+      return textContent(children, '\n\n');
     default:
       return textContent(children);
   }
@@ -52,10 +64,7 @@ function textContent(nodes: ConcertNode[], separator = ''): string {
     .join(separator);
 }
 
-export function concertMarkdown(value: string) {
-  // Most calendar fields are plain text. Don't build syntax trees for the entire archive.
-  if (!/[*_[<]|^[ \t]*(?:[-+]|\d+[.)])\s/m.test(value)) return { text: factualText(value) };
-
+function parseMarkdown(value: string) {
   // Keep in-word stars and standalone CT separators literal.
   const source = value
     .trim()
@@ -65,6 +74,7 @@ export function concertMarkdown(value: string) {
   const tree = fromMarkdown(source, {
     extensions: [{ disable: { null: ['characterReference', 'definition'] } }]
   });
+  if (!tree.children.every((node) => canFormat(node, 1))) return { text: factualText(value) };
   const nodes = tree.children.map(concertNode);
   // Check for template prompts after parsing so [label](https://…) is not mistaken for one.
   const text = factualText(textContent(nodes, '\n\n'));
@@ -73,4 +83,16 @@ export function concertMarkdown(value: string) {
   const content =
     nodes.length === 1 && typeof first !== 'string' && first.tag === 'p' ? first.children : nodes;
   return { text, content };
+}
+
+export function concertMarkdown(value: string) {
+  // Most calendar fields are plain text. Don't build syntax trees for the entire archive.
+  if (!/[*_[<]|^[ \t]*(?:>|(?:[-+]|\d+[.)])\s)/m.test(value)) return { text: factualText(value) };
+
+  try {
+    return parseMarkdown(value);
+  } catch {
+    // A malformed description must not take the other appointments down with it.
+    return { text: factualText(value) };
+  }
 }

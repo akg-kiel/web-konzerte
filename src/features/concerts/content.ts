@@ -5,11 +5,18 @@ const plainText = (value: unknown): string | undefined => {
   return text.trim() || undefined;
 };
 
-// CT description templates use bracketed instructions. Keep the whole section out of public facts.
+// CT prompts suppress the whole section. Brackets around an IPv6 host aren't prompts.
+export const hasTemplatePrompt = (text: string): boolean => {
+  const withoutHosts = text.replaceAll(
+    /(\bhttps?:\/\/(?:[^\s/?#@]+@)?)\[[\da-f:.]+\]/gi,
+    (url, prefix: string) => (URL.canParse(url) ? prefix : url)
+  );
+  return /\[[\s\S]*?\]|\{\{[\s\S]*?\}\}/.test(withoutHosts);
+};
+
 export const factualText = (value: unknown): string | undefined => {
   const text = plainText(value);
-  if (!text || /\[[\s\S]*?\]|\{\{[\s\S]*?\}\}/.test(text)) return undefined;
-  return text;
+  return text && !hasTemplatePrompt(text) ? text : undefined;
 };
 
 // A native subtitle may contain annotations; standalone brackets and mustache fields are prompts.
