@@ -1,0 +1,22 @@
+---
+import type { ConcertNode } from '../markdown.ts';
+
+interface Props {
+  content: string | ConcertNode[];
+}
+
+const { content } = Astro.props;
+---
+
+{typeof content === 'string' ? content : content.map((node) => {
+  if (typeof node === 'string') return node;
+  const Tag = node.tag;
+  return (
+    <Tag href={node.href} start={node.start} class:list={[
+      Tag === 'a' && 'wrap-anywhere underline underline-offset-4 hover:text-secondary',
+      Tag === 'p' && 'not-first:mt-4',
+      Tag === 'ul' && 'list-disc space-y-2 pl-6 not-first:mt-4',
+      Tag === 'ol' && 'list-decimal space-y-2 pl-6 not-first:mt-4'
+    ]}><Astro.self content={node.children} /></Tag>
+  );
+})}

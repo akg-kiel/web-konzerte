@@ -3,6 +3,7 @@ import { parseDate, toZoned } from '@internationalized/date';
 import { parseIsoDate } from '../../lib/dates.ts';
 import { getCanonicalUrl } from '../../lib/seo.ts';
 import { eventDate, normalizeFocus } from './content.ts';
+import type { ConcertNode } from './markdown.ts';
 
 export type ConcertVariant = 'home' | 'programme' | 'archive';
 export type ConcertState = 'past' | 'upcoming-with-ticket' | 'upcoming-without-ticket';
@@ -22,6 +23,8 @@ export interface Concert {
   slug: string;
   title: string;
   subtitle?: string;
+  // Detail view only; cards, search and structured data use the plain fields.
+  formatted?: Partial<Record<string, ConcertNode[]>>;
   shortDescription?: string;
   longDescription?: string;
   programme?: string;
