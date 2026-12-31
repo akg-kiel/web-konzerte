@@ -47,7 +47,13 @@ Build und laufenden Dev-/Preview-Server im selben Worktree nicht parallel betrei
 
 Adresse, Konzerttelefon und Angaben zu Seiteneingang, WC und Rollstuhlplätzen liegen in
 `src/data/venue.ts`. Anfahrt und Zugang werden unter `/besuch-planen/` erläutert.
-Abweichungen für einzelne Termine sowie Konzertdetails kommen aus ChurchTools.
+Fehlende Adressfelder für Konzerte in der Petruskirche ergänzt die Website aus
+`src/data/venue.ts`, sofern die vorhandenen Angaben dazu passen. Abweichende Orte
+oder Adressen in ChurchTools werden nicht mit der Standardadresse vermischt.
+
+Das Favicon-Motiv liegt in `public/favicon.svg`. Bei einer Änderung daran auch
+`public/favicon.png` (96 × 96, im HTML für Google verlinkt) und `public/favicon.ico`
+(16, 32 und 48 px, Browser-Fallback) aus derselben Vorlage exportieren.
 
 Für neue Konzerte die CT-Vorlagen 90, 93 oder 96 verwenden. Titel, Untertitel, Beginn,
 Ende, Ort und Ticketlink sind native Felder. Das Ende dient nur der internen Zuordnung zu
