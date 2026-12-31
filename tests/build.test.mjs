@@ -1,6 +1,7 @@
 import { expect, test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
+import sharp from 'sharp';
 
 import { venue, venueAddress } from '../src/data/venue.ts';
 import { getCanonicalUrl, getStaticPagePaths } from '../src/lib/seo.ts';
@@ -44,6 +45,20 @@ test('Startseite liefert ihre Server-Island-Skripte mit passenden CSP-Hashes', a
   expect(html).not.toContain('aria-label="Besuch planen"');
   expect(html).not.toContain('aria-label="Raum anfragen"');
   expect(await readFile('dist/llms.txt', 'utf8')).toMatch(/^# Petruskirche/);
+});
+
+test('Startseite verlinkt auf das Konzertprogramm und liefert das quadratische Favicon aus', async () => {
+  const html = await readFile('dist/index.html', 'utf8');
+  expect(html).toMatch(/href="\/programm\/"[^>]*>Konzertprogramm der Petruskirche<\/a>/);
+  expect(html).toContain('rel="icon" type="image/png" sizes="96x96" href="/favicon.png"');
+  expect(await sharp('dist/favicon.png').metadata()).toMatchObject({
+    format: 'png',
+    width: 96,
+    height: 96
+  });
+  expect((await readFile('dist/favicon.ico')).subarray(0, 4)).toStrictEqual(
+    Buffer.from([0, 0, 1, 0])
+  );
 });
 
 test('Build: Indexierung, Formularverdrahtung und lokale Karten', async () => {

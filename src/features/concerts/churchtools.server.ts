@@ -7,6 +7,7 @@ import {
   type ConcertDate
 } from './concerts.ts';
 import { eventDate, factualText, normalizeFocus, safeUrl, subtitleText } from './content.ts';
+import { resolveConcertAddress } from './location.ts';
 import { concertMarkdown } from './markdown.ts';
 
 interface ChurchToolsEnvironment {
@@ -170,16 +171,11 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
   if (subtitle) delete formatted.subtitle;
   const addressName = factualText(appointment.address?.name);
   const location = metadata.location ?? addressName ?? 'Petruskirche Kiel';
-  // A conflicting (or unnamed) CT address cannot establish the chosen venue's address.
-  const addressMatches =
-    addressName && location?.toLocaleLowerCase('de-DE') === addressName.toLocaleLowerCase('de-DE');
-  const address = addressMatches
-    ? {
-        street: factualText(appointment.address?.street),
-        zip: factualText(appointment.address?.zip),
-        city: factualText(appointment.address?.city)
-      }
-    : undefined;
+  const address = resolveConcertAddress(location, addressName, {
+    street: factualText(appointment.address?.street),
+    zip: factualText(appointment.address?.zip),
+    city: factualText(appointment.address?.city)
+  });
   const validEnd =
     endDate && eventDate(endDate) && Date.parse(endDate) >= Date.parse(startDate)
       ? endDate
@@ -218,7 +214,7 @@ const mapAppointment = (row: ChurchToolsRow): Concert | undefined => {
     date,
     endIso: validEnd,
     location,
-    address: address && Object.values(address).some(Boolean) ? address : undefined,
+    address,
     accessibility: metadata.accessibility,
     admission: metadata.admission,
     intermission:

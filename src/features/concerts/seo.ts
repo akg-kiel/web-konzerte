@@ -1,6 +1,7 @@
 import { getCanonicalUrl } from '../../lib/seo.ts';
 import { CONCERTS_PER_PAGE, splitConcerts, type Concert } from './concerts.ts';
 import { eventDate, factualText, safeUrl, subtitleText } from './content.ts';
+import { isPetruskircheAddress, isPetruskircheName } from './location.ts';
 
 const summary = (concert: Concert) =>
   [
@@ -38,14 +39,7 @@ export const concertAddressLabel = (concert: Concert) =>
 export function getConcertLocationHref(concert: Concert) {
   const location = factualText(concert.location);
   if (!location) return undefined;
-  const city = factualText(concert.address?.city);
-  const hasUnconfirmedAddress =
-    !city && Boolean(factualText(concert.address?.street) || factualText(concert.address?.zip));
-  if (
-    /^(?:konzertkirche\s+)?petruskirche(?:\s+kiel(?:-wik)?)?$/i.test(location) &&
-    !hasUnconfirmedAddress &&
-    (!city || /^Kiel(?:-Wik)?$/i.test(city))
-  )
+  if (isPetruskircheName(location) && isPetruskircheAddress(concert.address))
     return '/besuch-planen/#anfahrt';
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([location, concertAddressLabel(concert)].filter(Boolean).join(', '))}`;
 }

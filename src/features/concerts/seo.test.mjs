@@ -205,11 +205,12 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
     expect(defaultVenue).toMatchObject({
       subtitle: undefined,
       location: 'Petruskirche Kiel',
-      address: undefined,
+      address: { street: address.street, zip: address.zip, city: address.city },
       accessibility: undefined,
       organizer: undefined
     });
-    expect(getConcertEvent(defaultVenue, site).location.name).toBe('Petruskirche Kiel');
+    expect(getConcertEvent(defaultVenue, site).location).toStrictEqual(event.location);
+    expect(concertAddressLabel(defaultVenue)).toBe('Weimarer Straße 1, 24106 Kiel');
     expect(getConcertMetadata(defaultVenue).description).not.toMatch(/noch nicht angegeben/i);
     for (const location of [
       'Petruskirche',
@@ -328,6 +329,26 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
     expect(getConcertLocationHref(ambiguousVenue)).toMatch(
       /query=Petruskirche%2C%20Dorfstra%C3%9Fe%2042%2C%2012345$/
     );
+    rows = [
+      row(21, '---Ort\nPetruskirche Kiel', { name: 'Petruskirche', street: 'Weimarer Str. 1' }),
+      row(22, '', { name: 'Petruskirche Kiel', street: 'Weimarer Straße 3', city: 'Kiel' }),
+      row(23, '', { street: 'Alter Markt', city: 'Hamburg' }),
+      row(24, '---Ort\nPetruskirche Kiel', { name: 'Nikolaikirche', street: 'Alter Markt' }),
+      row(25, '---Ort\nPetruskirche Hamburg', null)
+    ];
+    const [partial, differentStreet, unnamed, conflicting, otherCity] = (await getConcerts())
+      .concerts;
+    expect(concertAddressLabel(partial)).toBe('Weimarer Str. 1, 24106 Kiel');
+    expect(getConcertLocationHref(partial)).toBe('/besuch-planen/#anfahrt');
+    expect(concertAddressLabel(differentStreet)).toBe('Weimarer Straße 3, Kiel');
+    expect(getConcertLocationHref(differentStreet)).toMatch(/query=Petruskirche.*3%2C%20Kiel$/);
+    expect(getConcertEvent(differentStreet, site).location.address).toMatchObject({
+      streetAddress: 'Weimarer Straße 3',
+      postalCode: undefined
+    });
+    expect(concertAddressLabel(unnamed)).toBe('Alter Markt, Hamburg');
+    expect(conflicting.address).toBeUndefined();
+    expect(otherCity.address).toBeUndefined();
 
     rows = [
       row(
@@ -337,20 +358,13 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
       )
     ];
     const template = (await getConcerts()).concerts[0];
-    for (const field of [
-      'shortDescription',
-      'programme',
-      'performers',
-      'admission',
-      'organizer',
-      'address'
-    ])
+    for (const field of ['shortDescription', 'programme', 'performers', 'admission', 'organizer'])
       expect(template[field]).toBe(undefined);
     const sparse = getConcertEvent({ ...template, image: undefined, ticketUrl: undefined }, site);
     for (const field of ['description', 'performer', 'organizer', 'image', 'offers'])
       expect(sparse[field]).toBe(undefined);
     expect(template.location).toBe('Petruskirche Kiel');
-    expect(sparse.location.name).toBe('Petruskirche Kiel');
+    expect(sparse.location).toStrictEqual(event.location);
     expect(getConcertLocationHref(template)).toBe('/besuch-planen/#anfahrt');
     expect(getConcertMetadata(template).description).not.toMatch(/noch nicht angegeben/i);
     expect(JSON.stringify(sparse)).not.toMatch(/HH:MM|Vorschautext/);
@@ -402,7 +416,7 @@ test('Konzertdetails: Metadaten, strukturierte Daten und Weiterleitungen', async
     const unknownTime = (await getConcerts()).concerts[0];
     expect(unknownTime.date.timeKnown).toBe(false);
     expect(unknownTime.shortDescription).toBe(undefined);
-    expect(unknownTime.address).toStrictEqual({ street: undefined, zip: undefined, city: 'Kiel' });
+    expect(unknownTime.address).toStrictEqual(defaultVenue.address);
     expect(getConcertEvent(unknownTime, site)).not.toHaveProperty('endDate');
     expect(getConcertEvent(dates[0], site).startDate).toBe('2027-08-06');
     expect(getConcertEvent(dates[0], site)).not.toHaveProperty('endDate');
